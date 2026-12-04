@@ -1,6 +1,25 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { ScrollView, View, StyleSheet, TextInput, type StyleProp, type ViewStyle } from 'react-native';
-import { assignNumbers, contextPass, formatNumberLabel, resolveStyle } from '@sudobility/writing_core';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
+import {
+  ScrollView,
+  View,
+  StyleSheet,
+  TextInput,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
+import {
+  assignNumbers,
+  contextPass,
+  formatNumberLabel,
+  resolveStyle,
+} from '@sudobility/writing_core';
 import { ElementBlock } from './ElementBlock';
 import { DEFAULT_PX_PER_IN, pageGeometry } from './geometry';
 import type { PlainPos, ScriptEditorHost } from './host';
@@ -59,17 +78,24 @@ export function ScriptEditor({
   const inputsRef = useRef(new Map<string, TextInput>());
   const [caret, setCaret] = useState<Caret | null>(null);
 
-  const requestCaret = useCallback((anchor: PlainPos | null, head?: PlainPos) => {
-    if (!anchor) {
-      selRef.current = null;
-      setCaret(null);
-      return;
-    }
-    const h = head ?? anchor;
-    selRef.current = { id: anchor.elementId, start: anchor.offset, end: h.offset };
-    setCaret({ id: anchor.elementId, start: anchor.offset, end: h.offset });
-    bump();
-  }, []);
+  const requestCaret = useCallback(
+    (anchor: PlainPos | null, head?: PlainPos) => {
+      if (!anchor) {
+        selRef.current = null;
+        setCaret(null);
+        return;
+      }
+      const h = head ?? anchor;
+      selRef.current = {
+        id: anchor.elementId,
+        start: anchor.offset,
+        end: h.offset,
+      };
+      setCaret({ id: anchor.elementId, start: anchor.offset, end: h.offset });
+      bump();
+    },
+    []
+  );
 
   const controller = useMemo(
     () =>
@@ -78,11 +104,16 @@ export function ScriptEditor({
         readOnly: () => readOnlyRef.current,
         selection: (): InputSelection | null => {
           const s = selRef.current;
-          return s ? { anchor: { elementId: s.id, offset: s.start }, head: { elementId: s.id, offset: s.end } } : null;
+          return s
+            ? {
+                anchor: { elementId: s.id, offset: s.start },
+                head: { elementId: s.id, offset: s.end },
+              }
+            : null;
         },
         setCaret: requestCaret,
       }),
-    [requestCaret],
+    [requestCaret]
   );
 
   // Apply a requested caret once: focus the target block (its controlled `selection` prop places the caret this
@@ -96,8 +127,9 @@ export function ScriptEditor({
 
   // Model changes (remote edits, undo/redo from elsewhere): re-render from the read model.
   useEffect(() => {
-    const unsub = host.subscribe((batch) => {
-      if (!batch || batch.changes.some((c) => c.kind === 'template')) epoch.current++;
+    const unsub = host.subscribe(batch => {
+      if (!batch || batch.changes.some(c => c.kind === 'template'))
+        epoch.current++;
       bump();
     });
     return unsub;
@@ -110,7 +142,7 @@ export function ScriptEditor({
       const s = selRef.current;
       if (s) inputsRef.current.get(s.id)?.focus();
     };
-    store.applyStyle = (styleId) => controller.applyStyle(styleId);
+    store.applyStyle = styleId => controller.applyStyle(styleId);
     store.reveal = (anchor, head) => {
       requestCaret(anchor, head);
       store.set({ anchor, head });
@@ -145,33 +177,55 @@ export function ScriptEditor({
       const before = view.text.plain;
       if (text === before) return;
       let start = 0;
-      while (start < before.length && start < text.length && before[start] === text[start]) start++;
-      if (start > 0 && /[\uDC00-\uDFFF]/.test(before[start] ?? text[start] ?? '')) start--;
+      while (
+        start < before.length &&
+        start < text.length &&
+        before[start] === text[start]
+      )
+        start++;
+      if (
+        start > 0 &&
+        /[\uDC00-\uDFFF]/.test(before[start] ?? text[start] ?? '')
+      )
+        start--;
       let suffix = 0;
-      while (suffix < before.length - start && suffix < text.length - start && before[before.length - 1 - suffix] === text[text.length - 1 - suffix]) suffix++;
-      if (suffix > 0 && /[\uDC00-\uDFFF]/.test(before[before.length - suffix]!)) suffix--;
+      while (
+        suffix < before.length - start &&
+        suffix < text.length - start &&
+        before[before.length - 1 - suffix] === text[text.length - 1 - suffix]
+      )
+        suffix++;
+      if (suffix > 0 && /[\uDC00-\uDFFF]/.test(before[before.length - suffix]!))
+        suffix--;
       const inserted = text.slice(start, text.length - suffix);
       const from: PlainPos = { elementId: id, offset: start };
       const to: PlainPos = { elementId: id, offset: before.length - suffix };
       // A return from the soft keyboard arrives as an inserted newline: apply any text before it, then split.
       if (inserted.includes('\n')) {
         const textPart = inserted.slice(0, inserted.indexOf('\n'));
-        if (textPart) controller.replaceRange(from, to, textPart, 'local-command');
+        if (textPart)
+          controller.replaceRange(from, to, textPart, 'local-command');
         else selRef.current = { id, start, end: before.length - suffix };
         controller.enter();
         return;
       }
       controller.replaceRange(from, to, inserted);
     },
-    [controller],
+    [controller]
   );
 
-  const onSelectionChange = useCallback((id: string, sel: { start: number; end: number }) => {
-    selRef.current = { id, start: sel.start, end: sel.end };
-    const store = getSelectionStore(hostRef.current);
-    store.set({ anchor: { elementId: id, offset: sel.start }, head: { elementId: id, offset: sel.end } });
-    hostRef.current.noteCaret?.(id);
-  }, []);
+  const onSelectionChange = useCallback(
+    (id: string, sel: { start: number; end: number }) => {
+      selRef.current = { id, start: sel.start, end: sel.end };
+      const store = getSelectionStore(hostRef.current);
+      store.set({
+        anchor: { elementId: id, offset: sel.start },
+        head: { elementId: id, offset: sel.end },
+      });
+      hostRef.current.noteCaret?.(id);
+    },
+    []
+  );
 
   const onKeyPress = useCallback(
     (id: string, key: string) => {
@@ -180,12 +234,13 @@ export function ScriptEditor({
         // Backspace at the very start of a block leaves its text unchanged (so onChangeText never fires): it joins
         // this block with the previous one. Every other backspace is an ordinary text change handled there.
         const s = selRef.current;
-        if (s && s.id === id && s.start === 0 && s.end === 0) controller.deleteBackward('char');
+        if (s && s.id === id && s.start === 0 && s.end === 0)
+          controller.deleteBackward('char');
         return;
       }
       if (key === 'Tab') controller.tab('forward');
     },
-    [controller],
+    [controller]
   );
 
   const onFocus = useCallback((id: string) => {
@@ -201,36 +256,53 @@ export function ScriptEditor({
   const sceneNums = useMemo(() => {
     const out = new Map<string, string>();
     const t = model.template();
-    if (!t.styles.some((st) => st.id === t.sceneNumbering.styleId)) return out;
-    if (!resolveStyle(t, t.sceneNumbering.styleId).numbering?.enabled) return out;
+    if (!t.styles.some(st => st.id === t.sceneNumbering.styleId)) return out;
+    if (!resolveStyle(t, t.sceneNumbering.styleId).numbering?.enabled)
+      return out;
     for (const [id, a] of assignNumbers(model).labels) {
-      if (model.element(id)?.role === 'sceneHeading' && a.label.custom !== '') out.set(String(id), formatNumberLabel(a.label));
+      if (model.element(id)?.role === 'sceneHeading' && a.label.custom !== '')
+        out.set(String(id), formatNumberLabel(a.label));
     }
     return out;
+    // `elements` ticks on edits; the body reads `model` imperatively.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [model, elements]);
 
   // "(CONT'D)" after a cue when the same character speaks again in the scene; shown, not stored.
   const contd = useMemo(() => {
     const out = new Set<string>();
     const t = model.template();
-    if (!t.pagination.automaticContinueds.enabled || !t.continueds.cont) return out;
+    if (!t.pagination.automaticContinueds.enabled || !t.continueds.cont)
+      return out;
     try {
-      for (const [id, c] of contextPass(model, t as never, assignNumbers(model)).contexts) if (c.autoContinued) out.add(String(id));
+      for (const [id, c] of contextPass(model, t as never, assignNumbers(model))
+        .contexts)
+        if (c.autoContinued) out.add(String(id));
     } catch {
       // a template the layout cannot read: no marks, the editor still works
     }
     return out;
+    // `elements` ticks on edits; the body reads `model` imperatively.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [model, elements]);
   const contdText = model.template().continueds.cont;
 
   // Open comments per element: drives the per-element tint.
   const commentCounts = useMemo(() => {
     const rangeHost = new Map<string, string>();
-    for (const el of elements) for (const run of el.text.runs) for (const k of Object.keys(run.attrs)) if (k.startsWith('n:')) rangeHost.set(k.slice(2), String(el.id));
+    for (const el of elements)
+      for (const run of el.text.runs)
+        for (const k of Object.keys(run.attrs))
+          if (k.startsWith('n:')) rangeHost.set(k.slice(2), String(el.id));
     const counts = new Map<string, number>();
     for (const n of model.notes()) {
       if (n.status === 'rejected' || n.status === 'completed') continue;
-      const elId = n.anchor.kind === 'element' || n.anchor.kind === 'scene' ? String(n.anchor.elementId) : n.anchor.kind === 'range' ? rangeHost.get(String(n.id)) : undefined;
+      const elId =
+        n.anchor.kind === 'element' || n.anchor.kind === 'scene'
+          ? String(n.anchor.elementId)
+          : n.anchor.kind === 'range'
+            ? rangeHost.get(String(n.id))
+            : undefined;
       if (elId) counts.set(elId, (counts.get(elId) ?? 0) + 1);
     }
     return counts;
@@ -242,23 +314,30 @@ export function ScriptEditor({
   const width = geo.textWidthIn * pxPerIn;
 
   return (
-    <ScrollView style={[styles.container, style]} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      style={[styles.container, style]}
+      keyboardShouldPersistTaps='handled'
+    >
       <View style={[styles.content, { width }]}>
         {elements.length === 0 ? (
           // Empty document: a bare input that creates the first element on the first keystroke (controller.insertText).
           <TextInput
-            style={{ padding: 0, fontSize: (12 / 72) * pxPerIn, fontFamily: 'Courier Prime' }}
+            style={{
+              padding: 0,
+              fontSize: (12 / 72) * pxPerIn,
+              fontFamily: 'Courier Prime',
+            }}
             editable={!readOnly}
             multiline
             scrollEnabled={false}
             placeholder={placeholder}
-            placeholderTextColor="#9ca3af"
-            autoCapitalize="none"
+            placeholderTextColor='#9ca3af'
+            autoCapitalize='none'
             autoCorrect={false}
-            onChangeText={(t) => onChangeText('__placeholder__', t)}
+            onChangeText={t => onChangeText('__placeholder__', t)}
           />
         ) : (
-          elements.map((v) => {
+          elements.map(v => {
             const id = String(v.id);
             return (
               <ElementBlock
@@ -274,7 +353,11 @@ export function ScriptEditor({
                 sceneNum={sceneNums.get(id) ?? null}
                 contd={contd.has(id) ? contdText : null}
                 hasNote={commentCounts.has(id)}
-                caret={caret && caret.id === id ? { start: caret.start, end: caret.end } : null}
+                caret={
+                  caret && caret.id === id
+                    ? { start: caret.start, end: caret.end }
+                    : null
+                }
                 {...(only ? { placeholder } : {})}
                 registerInput={registerInput}
                 onChangeText={onChangeText}

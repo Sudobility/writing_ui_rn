@@ -14,7 +14,11 @@ export type {
   PlainPos,
   Unsubscribe,
 } from './host';
-export { useEditorSelection, getSelectionStore, type EditorSelection } from './selection-store';
+export {
+  useEditorSelection,
+  getSelectionStore,
+  type EditorSelection,
+} from './selection-store';
 export {
   useLayout,
   loadLayoutEngine,
@@ -46,7 +50,10 @@ export { WUI_MIME, type ClipElement, type ClipPayload } from './clipboard';
 export { ScriptEditor, type ScriptEditorProps } from './ScriptEditor';
 export { ElementBlock, type ElementBlockProps } from './ElementBlock';
 export { PageView, type PageViewProps } from './PageView';
-export { ElementStylePicker, type ElementStylePickerProps } from './ElementStylePicker';
+export {
+  ElementStylePicker,
+  type ElementStylePickerProps,
+} from './ElementStylePicker';
 export { Navigator, type NavigatorProps } from './Navigator';
 export { IndexCards, type IndexCardsProps } from './IndexCards';
 

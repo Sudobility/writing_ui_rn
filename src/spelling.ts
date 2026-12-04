@@ -8,6 +8,9 @@ export interface SpellingPolicy {
 
 /** Descriptive text is checked; personal names and production identifiers are not. */
 export const defaultSpellingPolicy: SpellingPolicy = {
-  script: (role) => !(['character', 'castList', 'page', 'panel'] as readonly string[]).includes(role),
-  entityName: (kind) => kind !== 'character' && kind !== 'scriptDay',
+  script: role =>
+    !(['character', 'castList', 'page', 'panel'] as readonly string[]).includes(
+      role
+    ),
+  entityName: kind => kind !== 'character' && kind !== 'scriptDay',
 };

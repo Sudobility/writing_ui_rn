@@ -28,9 +28,17 @@ export class SelectionStore {
   set(next: EditorSelection | null): void {
     const prev = this.value;
     if (prev === next) return;
-    if (prev && next && prev.anchor.elementId === next.anchor.elementId && prev.anchor.offset === next.anchor.offset && prev.head.elementId === next.head.elementId && prev.head.offset === next.head.offset) return;
+    if (
+      prev &&
+      next &&
+      prev.anchor.elementId === next.anchor.elementId &&
+      prev.anchor.offset === next.anchor.offset &&
+      prev.head.elementId === next.head.elementId &&
+      prev.head.offset === next.head.offset
+    )
+      return;
     this.value = next;
-    this.listeners.forEach((l) => l());
+    this.listeners.forEach(l => l());
   }
 
   subscribe = (l: () => void): (() => void) => {
@@ -48,7 +56,9 @@ export function getSelectionStore(host: ScriptEditorHost): SelectionStore {
 }
 
 /** The last selection inside the `ScriptEditor` mounted on `host` (survives the editor losing focus). */
-export function useEditorSelection(host: ScriptEditorHost): EditorSelection | null {
+export function useEditorSelection(
+  host: ScriptEditorHost
+): EditorSelection | null {
   const store = getSelectionStore(host);
   return useSyncExternalStore(store.subscribe, store.get, store.get);
 }

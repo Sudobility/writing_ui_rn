@@ -1,4 +1,8 @@
-import type { DocumentModel, StyleDef, StyleRole } from '@sudobility/writing_core';
+import type {
+  DocumentModel,
+  StyleDef,
+  StyleRole,
+} from '@sudobility/writing_core';
 import { styleForRole } from './paste-classify';
 import type { PlainPos } from './host';
 
@@ -26,10 +30,18 @@ export interface ClipPayload {
   elements: ClipElement[];
 }
 
-const SPEECH: ReadonlySet<string> = new Set(['character', 'parenthetical', 'dialogue']);
+const SPEECH: ReadonlySet<string> = new Set([
+  'character',
+  'parenthetical',
+  'dialogue',
+]);
 
 /** The selected elements, the first and the last cut to the selection. Text is as stored, not as shown. */
-export function collectSelection(model: DocumentModel, from: PlainPos, to: PlainPos): ClipElement[] {
+export function collectSelection(
+  model: DocumentModel,
+  from: PlainPos,
+  to: PlainPos
+): ClipElement[] {
   const a = model.indexOf(from.elementId as never);
   const b = model.indexOf(to.elementId as never);
   if (a < 0 || b < a) return [];
@@ -39,8 +51,12 @@ export function collectSelection(model: DocumentModel, from: PlainPos, to: Plain
     const plain = v.text.plain;
     const start = i === 0 ? from.offset : 0;
     const end = i === views.length - 1 ? to.offset : plain.length;
-    const role = styles.find((s) => s.id === v.style)?.role;
-    return { style: String(v.style), ...(role ? { role } : {}), text: plain.slice(start, end) };
+    const role = styles.find(s => s.id === v.style)?.role;
+    return {
+      style: String(v.style),
+      ...(role ? { role } : {}),
+      text: plain.slice(start, end),
+    };
   });
 }
 
@@ -48,24 +64,45 @@ export function collectSelection(model: DocumentModel, from: PlainPos, to: Plain
  * Plain text for other programs, in Fountain's shape: elements separated by a blank line, the parts of one speech
  * (cue, parenthetical, dialogue) on consecutive lines. Elements shown in capitals are written in capitals.
  */
-export function toPlainText(elements: readonly ClipElement[], allCaps: (style: string) => boolean, language?: string): string {
+export function toPlainText(
+  elements: readonly ClipElement[],
+  allCaps: (style: string) => boolean,
+  language?: string
+): string {
   let out = '';
   elements.forEach((e, i) => {
     const prev = elements[i - 1];
-    if (prev) out += prev.role && e.role && SPEECH.has(prev.role) && SPEECH.has(e.role) && e.role !== 'character' ? '\n' : '\n\n';
+    if (prev)
+      out +=
+        prev.role &&
+        e.role &&
+        SPEECH.has(prev.role) &&
+        SPEECH.has(e.role) &&
+        e.role !== 'character'
+          ? '\n'
+          : '\n\n';
     out += allCaps(e.style) ? e.text.toLocaleUpperCase(language) : e.text;
   });
   return out;
 }
 
-const escapeHtml = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const escapeHtml = (s: string): string =>
+  s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 const unescapeHtml = (s: string): string =>
-  s.replace(/&quot;/g, '"').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
+  s
+    .replace(/&quot;/g, '"')
+    .replace(/&gt;/g, '>')
+    .replace(/&lt;/g, '<')
+    .replace(/&amp;/g, '&');
 
 export function toHtml(payload: ClipPayload, plain: string): string {
   const body = plain
     .split('\n')
-    .map((l) => `<p>${escapeHtml(l) || '<br>'}</p>`)
+    .map(l => `<p>${escapeHtml(l) || '<br>'}</p>`)
     .join('');
   return `<div ${HTML_ATTR}="${escapeHtml(JSON.stringify(payload))}">${body}</div>`;
 }
@@ -75,7 +112,10 @@ function parse(json: string | null | undefined): ClipPayload | null {
   try {
     const p = JSON.parse(json) as Partial<ClipPayload>;
     if (p?.v !== 1 || !Array.isArray(p.elements)) return null;
-    const elements = p.elements.filter((e): e is ClipElement => !!e && typeof e.style === 'string' && typeof e.text === 'string');
+    const elements = p.elements.filter(
+      (e): e is ClipElement =>
+        !!e && typeof e.style === 'string' && typeof e.text === 'string'
+    );
     return elements.length > 0 ? { v: 1, elements } : null;
   } catch {
     return null;
@@ -89,7 +129,10 @@ const HTML_ATTR_RE = new RegExp(`${HTML_ATTR}="([^"]*)"`);
  * takes the clipboard's raw strings (RN's `Clipboard` returns strings, not a `DataTransfer`): the custom-MIME
  * JSON if the platform kept it, else the JSON embedded in the HTML carrier, read with a regex (no DOMParser).
  */
-export function readPayload(custom: string | null | undefined, html?: string | null): ClipPayload | null {
+export function readPayload(
+  custom: string | null | undefined,
+  html?: string | null
+): ClipPayload | null {
   const direct = parse(custom ?? null);
   if (direct) return direct;
   if (!html || !html.includes(HTML_ATTR)) return null;
@@ -98,6 +141,12 @@ export function readPayload(custom: string | null | undefined, html?: string | n
 }
 
 /** The style a pasted element gets here: its own when this template has it, else this template's style for its role. */
-export function styleFor(styles: readonly StyleDef[], el: ClipElement): StyleDef {
-  return styles.find((s) => s.id === el.style) ?? styleForRole(styles, el.role ?? 'action');
+export function styleFor(
+  styles: readonly StyleDef[],
+  el: ClipElement
+): StyleDef {
+  return (
+    styles.find(s => s.id === el.style) ??
+    styleForRole(styles, el.role ?? 'action')
+  );
 }

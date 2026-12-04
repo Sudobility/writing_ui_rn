@@ -1,6 +1,17 @@
 import { memo } from 'react';
-import { View, Text, TextInput, StyleSheet, type NativeSyntheticEvent, type TextInputKeyPressEventData, type TextInputSelectionChangeEventData } from 'react-native';
-import { elementRevisionMarks, type DocumentModel } from '@sudobility/writing_core';
+import {
+  View,
+  Text,
+  TextInput,
+  StyleSheet,
+  type NativeSyntheticEvent,
+  type TextInputKeyPressEventData,
+  type TextInputSelectionChangeEventData,
+} from 'react-native';
+import {
+  elementRevisionMarks,
+  type DocumentModel,
+} from '@sudobility/writing_core';
 import { blockLayoutStyle, blockTextStyle, firstLineIndent } from './geometry';
 import { defaultSpellingPolicy, type SpellingPolicy } from './spelling';
 
@@ -46,7 +57,19 @@ const styles = StyleSheet.create({
  * base style only — the robust cross-platform (iOS/Android/macOS/Windows) compromise for an editable field.
  */
 function ElementBlockImpl(props: ElementBlockProps) {
-  const { model, id, linesPerInch, pxPerIn, readOnly, placeholder, sceneNum, contd, hasNote = false, spellCheck = true, spellingPolicy = defaultSpellingPolicy } = props;
+  const {
+    model,
+    id,
+    linesPerInch,
+    pxPerIn,
+    readOnly,
+    placeholder,
+    sceneNum,
+    contd,
+    hasNote = false,
+    spellCheck = true,
+    spellingPolicy = defaultSpellingPolicy,
+  } = props;
   const view = model.element(id as never);
   if (!view) return null;
   const rs = model.resolveStyle(view.id);
@@ -60,7 +83,7 @@ function ElementBlockImpl(props: ElementBlockProps) {
   if (revState.display !== 'none') {
     let best = -1;
     for (const m of elementRevisionMarks(view)) {
-      const at = revState.sets.findIndex((x) => x.id === m.setId);
+      const at = revState.sets.findIndex(x => x.id === m.setId);
       if (at > best) best = at;
     }
     if (best >= 0) revColor = revState.sets[best]!.textColor;
@@ -68,7 +91,8 @@ function ElementBlockImpl(props: ElementBlockProps) {
 
   const textStyle = blockTextStyle(rs, linesPerInch, pxPerIn);
   const indent = firstLineIndent(rs, pxPerIn);
-  const checkSpelling = spellCheck && !readOnly && spellingPolicy.script(rs.role);
+  const checkSpelling =
+    spellCheck && !readOnly && spellingPolicy.script(rs.role);
 
   return (
     <View
@@ -76,7 +100,9 @@ function ElementBlockImpl(props: ElementBlockProps) {
         styles.row,
         blockLayoutStyle(rs, linesPerInch, pxPerIn),
         hasNote ? styles.hasNote : null,
-        revColor ? { borderLeftWidth: 3, borderLeftColor: revColor, paddingLeft: 4 } : null,
+        revColor
+          ? { borderLeftWidth: 3, borderLeftColor: revColor, paddingLeft: 4 }
+          : null,
       ]}
     >
       {sceneNum ? (
@@ -86,25 +112,38 @@ function ElementBlockImpl(props: ElementBlockProps) {
       ) : null}
       <View style={styles.body}>
         <TextInput
-          ref={(node) => props.registerInput(id, node)}
-          style={[styles.input, textStyle, indent ? { paddingLeft: indent } : null, omitted ? { textDecorationLine: 'line-through', opacity: 0.6 } : null]}
+          ref={node => props.registerInput(id, node)}
+          style={[
+            styles.input,
+            textStyle,
+            indent ? { paddingLeft: indent } : null,
+            omitted
+              ? { textDecorationLine: 'line-through', opacity: 0.6 }
+              : null,
+          ]}
           value={plain}
           selection={props.caret ?? undefined}
           editable={!readOnly}
           multiline
           scrollEnabled={false}
           placeholder={empty ? placeholder : undefined}
-          placeholderTextColor="#9ca3af"
+          placeholderTextColor='#9ca3af'
           spellCheck={checkSpelling}
           autoCorrect={checkSpelling}
-          autoCapitalize="none"
-          keyboardType="default"
-          onChangeText={(t) => props.onChangeText(id, t)}
+          autoCapitalize='none'
+          keyboardType='default'
+          onChangeText={t => props.onChangeText(id, t)}
           onFocus={() => props.onFocus(id)}
-          onSelectionChange={(e: NativeSyntheticEvent<TextInputSelectionChangeEventData>) => props.onSelectionChange(id, e.nativeEvent.selection)}
-          onKeyPress={(e: NativeSyntheticEvent<TextInputKeyPressEventData>) => props.onKeyPress(id, e.nativeEvent.key)}
+          onSelectionChange={(
+            e: NativeSyntheticEvent<TextInputSelectionChangeEventData>
+          ) => props.onSelectionChange(id, e.nativeEvent.selection)}
+          onKeyPress={(e: NativeSyntheticEvent<TextInputKeyPressEventData>) =>
+            props.onKeyPress(id, e.nativeEvent.key)
+          }
         />
-        {contd && !empty ? <Text style={[textStyle, { opacity: 0.7 }]}> {contd}</Text> : null}
+        {contd && !empty ? (
+          <Text style={[textStyle, { opacity: 0.7 }]}> {contd}</Text>
+        ) : null}
       </View>
     </View>
   );

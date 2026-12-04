@@ -5,5 +5,10 @@
 // This module is kept as a re-export so `writing_ui`'s own modules and its public barrel can continue to
 // import these from `./host` unchanged.
 export type {
-  ScriptEditorHost, HostExecuteOptions, RemoteCursorInfo, EditorCursor, PlainPos, Unsubscribe,
+  ScriptEditorHost,
+  HostExecuteOptions,
+  RemoteCursorInfo,
+  EditorCursor,
+  PlainPos,
+  Unsubscribe,
 } from '@sudobility/writing_core';
