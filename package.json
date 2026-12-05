@@ -34,7 +34,7 @@
     "test:unit": "jest --passWithNoTests",
     "test:watch": "jest --watch",
     "verify": "bun run format:check && bun run typecheck && bun run lint && bun run test:unit && bun run build",
-    "prepublishOnly": "bun run build"
+    "prepublishOnly": "npm run build"
   },
   "keywords": [
     "writing",
